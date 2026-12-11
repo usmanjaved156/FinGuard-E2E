@@ -12,7 +12,7 @@ for (const dir of ['reports/html', 'reports/json', 'reports/junit', 'reports/tra
 
 const commonConfig = {
   paths: ['src/features/**/*.feature'],
-  require: ['tsx/cjs', 'src/support/**/*.ts', 'src/steps/**/*.ts'],
+  import: ['src/support/**/*.ts', 'src/steps/**/*.ts'],
   format: [
     'progress-bar',
     'summary',
@@ -25,7 +25,6 @@ const commonConfig = {
     snippetInterface: 'async-await',
     resultsDir: 'allure-results',
   },
-  publishQuiet: true,
   retry: Number(process.env.RETRIES ?? 0),
 };
 
