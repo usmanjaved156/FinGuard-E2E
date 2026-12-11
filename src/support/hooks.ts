@@ -40,12 +40,7 @@ function sanitizeFileName(raw: string): string {
 }
 
 BeforeAll(async function (): Promise<void> {
-  const launcher = resolveBrowserLauncher(envConfig.BROWSER);
-  hookLogger.info(`Launching shared ${envConfig.BROWSER} browser (headless=${String(envConfig.HEADLESS)})`);
-  sharedBrowser = await launcher.launch({
-    headless: envConfig.HEADLESS,
-    slowMo: envConfig.SLOW_MO,
-  });
+  // Lazy browser launch handled in Before hook only when @ui scenarios execute
 });
 
 Before(async function (this: FinGuardWorld, scenario: ITestCaseHookParameter): Promise<void> {
@@ -63,7 +58,14 @@ Before(async function (this: FinGuardWorld, scenario: ITestCaseHookParameter): P
 
   if (!needsApiOnly) {
     if (!sharedBrowser) {
-      throw new Error('Shared Playwright browser instance failed to initialize.');
+      const launcher = resolveBrowserLauncher(envConfig.BROWSER);
+      hookLogger.info(
+        `Launching shared ${envConfig.BROWSER} browser (headless=${String(envConfig.HEADLESS)})`,
+      );
+      sharedBrowser = await launcher.launch({
+        headless: envConfig.HEADLESS,
+        slowMo: envConfig.SLOW_MO,
+      });
     }
 
     this.context = await sharedBrowser.newContext({

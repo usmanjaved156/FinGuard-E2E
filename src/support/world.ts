@@ -1,5 +1,6 @@
 import { IWorldOptions, setWorldConstructor, World } from '@cucumber/cucumber';
 import { APIRequestContext, APIResponse, BrowserContext, Page } from '@playwright/test';
+import { FinGuardApiClient } from '../api/FinGuardApiClient';
 import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CartCheckoutPage } from '../pages/CartCheckoutPage';
@@ -26,10 +27,21 @@ export class FinGuardWorld extends World {
   private _loginPage?: LoginPage;
   private _inventoryPage?: InventoryPage;
   private _cartCheckoutPage?: CartCheckoutPage;
+  private _apiClient?: FinGuardApiClient;
 
   constructor(options: IWorldOptions) {
     super(options);
     this.logger = new Logger('FinGuardWorld');
+  }
+
+  public get apiClient(): FinGuardApiClient {
+    if (!this.apiContext) {
+      throw new Error('Playwright APIRequestContext is not initialized.');
+    }
+    if (!this._apiClient) {
+      this._apiClient = new FinGuardApiClient(this.apiContext);
+    }
+    return this._apiClient;
   }
 
   public get loginPage(): LoginPage {
