@@ -1,0 +1,151 @@
+name: FinGuard E2E — BDD, API & Security CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Cucumber tag expression (e.g. @smoke, @regression, @ui, @api, @security)'
+        required: false
+        default: '@regression'
+      browser:
+        description: 'Target Playwright browser engine'
+        required: false
+        default: 'chromium'
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+
+concurrency:
+  group: finguard-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-quality-gate:
+    name: TypeScript Strict & ESLint Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run strict TypeScript compiler check
+        run: npm run typecheck
+
+      - name: Run ESLint architecture & zero-waitForTimeout check
+        run: npm run lint
+
+  api-and-security-gate:
+    name: REST API Contracts & OWASP Security Gate
+    needs: static-quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: 'true'
+      HEADLESS: 'true'
+      RETRIES: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Execute REST API CRUD & Zod Contract BDD Suite
+        run: npm run test:api
+
+      - name: Execute OWASP Security Headers & Injection Sanity BDD Suite
+        run: npm run test:security
+
+      - name: Archive API & Security Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-security-bdd-reports
+          path: |
+            reports/
+            allure-results/
+          retention-days: 14
+
+  ui-e2e-and-unified-reports:
+    name: UI E2E (${{ matrix.browser }}) + Allure & Playwright HTML Reports
+    needs: static-quality-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser:
+          - ${{ github.event.inputs.browser || 'chromium' }}
+    env:
+      CI: 'true'
+      HEADLESS: 'true'
+      BROWSER: ${{ matrix.browser }}
+      PARALLEL_WORKERS: '2'
+      RETRIES: '1'
+      RECORD_TRACE: 'retain-on-failure'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 17 (for Allure Report CLI)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Browser (${{ matrix.browser }})
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run Full Parallel Cucumber BDD Suite (UI + API + Security)
+        run: node scripts/run-cucumber.cjs --tags "${{ github.event.inputs.tags || '@regression' }}" --parallel 2
+
+      - name: Generate FinGuard Executive HTML Telemetry Report
+        run: npm run report:summary
+
+      - name: Run Playwright HTML & Trace Companion Suite
+        run: npx playwright test --project=${{ matrix.browser }}
+
+      - name: Generate Static Allure HTML Report
+        if: always()
+        run: npx allure generate allure-results --clean -o allure-report
+
+      - name: Upload Cucumber, Executive, Playwright & Allure Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finguard-full-reports-${{ matrix.browser }}
+          path: |
+            reports/
+            playwright-report/
+            allure-report/
+          retention-days: 14
