@@ -46,7 +46,9 @@ export class FinGuardWorld extends World {
 
   public get loginPage(): LoginPage {
     if (!this.page) {
-      throw new Error('Browser Page is not initialized. Did you tag the UI scenario or omit @api-only?');
+      throw new Error(
+        'Browser Page is not initialized. Did you tag the UI scenario or omit @api-only?',
+      );
     }
     if (!this._loginPage) {
       this._loginPage = new LoginPage(this.page);

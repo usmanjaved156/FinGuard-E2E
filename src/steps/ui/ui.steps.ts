@@ -4,9 +4,12 @@ import { envConfig } from '../../config/env.config';
 import { SortOption } from '../../pages/InventoryPage';
 import { FinGuardWorld } from '../../support/world';
 
-Given('the user opens the FinGuard portal login screen', async function (this: FinGuardWorld): Promise<void> {
-  await this.loginPage.open();
-});
+Given(
+  'the user opens the FinGuard portal login screen',
+  async function (this: FinGuardWorld): Promise<void> {
+    await this.loginPage.open();
+  },
+);
 
 When(
   'the user authenticates with configured {string} credentials',
@@ -24,17 +27,26 @@ When(
   },
 );
 
-Then('the product catalog dashboard should be displayed', async function (this: FinGuardWorld): Promise<void> {
-  await this.inventoryPage.expectLoaded();
-});
+Then(
+  'the product catalog dashboard should be displayed',
+  async function (this: FinGuardWorld): Promise<void> {
+    await this.inventoryPage.expectLoaded();
+  },
+);
 
-When('the user logs out from the navigation drawer', async function (this: FinGuardWorld): Promise<void> {
-  await this.inventoryPage.logout();
-});
+When(
+  'the user logs out from the navigation drawer',
+  async function (this: FinGuardWorld): Promise<void> {
+    await this.inventoryPage.logout();
+  },
+);
 
-Then('the user should be returned to the login screen', async function (this: FinGuardWorld): Promise<void> {
-  await this.loginPage.expectOnLoginScreen();
-});
+Then(
+  'the user should be returned to the login screen',
+  async function (this: FinGuardWorld): Promise<void> {
+    await this.loginPage.expectOnLoginScreen();
+  },
+);
 
 Then(
   'an authentication error banner containing {string} should appear',
@@ -100,9 +112,12 @@ Then(
   },
 );
 
-When('the user confirms final order settlement', async function (this: FinGuardWorld): Promise<void> {
-  await this.cartCheckoutPage.completeOrder();
-});
+When(
+  'the user confirms final order settlement',
+  async function (this: FinGuardWorld): Promise<void> {
+    await this.cartCheckoutPage.completeOrder();
+  },
+);
 
 Then(
   'the order confirmation header should read {string}',
@@ -118,12 +133,15 @@ When(
   },
 );
 
-Then('all displayed product prices should be ordered ascending', async function (this: FinGuardWorld): Promise<void> {
-  const prices = await this.inventoryPage.getDisplayedPrices();
-  expect(prices.length).toBeGreaterThan(1);
-  const sortedCopy = [...prices].sort((a, b) => a - b);
-  expect(prices).toEqual(sortedCopy);
-});
+Then(
+  'all displayed product prices should be ordered ascending',
+  async function (this: FinGuardWorld): Promise<void> {
+    const prices = await this.inventoryPage.getDisplayedPrices();
+    expect(prices.length).toBeGreaterThan(1);
+    const sortedCopy = [...prices].sort((a, b) => a - b);
+    expect(prices).toEqual(sortedCopy);
+  },
+);
 
 Then(
   'a checkout validation error containing {string} should be displayed',

@@ -42,7 +42,9 @@ function generateDashboard(): void {
   for (const feature of features) {
     for (const scenario of feature.elements ?? []) {
       totalScenarios += 1;
-      const steps = scenario.steps.filter((s) => s.keyword.trim() !== 'Before' && s.keyword.trim() !== 'After');
+      const steps = scenario.steps.filter(
+        (s) => s.keyword.trim() !== 'Before' && s.keyword.trim() !== 'After',
+      );
       totalSteps += steps.length;
 
       let scenarioDurationNs = 0;

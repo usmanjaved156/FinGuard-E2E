@@ -6,7 +6,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-for (const dir of ['reports/html', 'reports/json', 'reports/junit', 'reports/traces', 'reports/screenshots', 'allure-results']) {
+for (const dir of [
+  'reports/html',
+  'reports/json',
+  'reports/junit',
+  'reports/traces',
+  'reports/screenshots',
+  'allure-results',
+]) {
   fs.mkdirSync(path.resolve(__dirname, dir), { recursive: true });
 }
 

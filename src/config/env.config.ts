@@ -10,7 +10,9 @@ export type SupportedBrowser = z.infer<typeof BrowserSchema>;
 const TraceModeSchema = z.enum(['off', 'on', 'retain-on-failure']);
 export type TraceMode = z.infer<typeof TraceModeSchema>;
 
-const booleanFromEnv = (defaultValue: boolean): z.ZodEffects<z.ZodOptional<z.ZodString>, boolean, string | undefined> =>
+const booleanFromEnv = (
+  defaultValue: boolean,
+): z.ZodEffects<z.ZodOptional<z.ZodString>, boolean, string | undefined> =>
   z
     .string()
     .optional()
@@ -19,7 +21,9 @@ const booleanFromEnv = (defaultValue: boolean): z.ZodEffects<z.ZodOptional<z.Zod
       return val.toLowerCase() === 'true' || val === '1';
     });
 
-const numberFromEnv = (defaultValue: number): z.ZodEffects<z.ZodOptional<z.ZodString>, number, string | undefined> =>
+const numberFromEnv = (
+  defaultValue: number,
+): z.ZodEffects<z.ZodOptional<z.ZodString>, number, string | undefined> =>
   z
     .string()
     .optional()

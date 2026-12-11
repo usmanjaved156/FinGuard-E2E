@@ -54,7 +54,9 @@ export class CartCheckoutPage extends BasePage {
   }
 
   public async submitCustomerDetails(details: CustomerDetails): Promise<void> {
-    this.logger.info(`Submitting customer billing details for ${details.firstName} ${details.lastName}`);
+    this.logger.info(
+      `Submitting customer billing details for ${details.firstName} ${details.lastName}`,
+    );
     await this.fillField(this.firstNameInput, details.firstName);
     await this.fillField(this.lastNameInput, details.lastName);
     await this.fillField(this.postalCodeInput, details.postalCode);
