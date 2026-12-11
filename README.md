@@ -15,6 +15,65 @@
 
 ---
 
+## Agenda (Table of Contents)
+
+1. [Abstract](#abstract)
+2. [Problem Statement](#problem-statement)
+3. [Solution](#solution)
+4. [Summary](#summary)
+5. [Executive Overview & Target Systems](#1-executive-overview--target-system-selection)
+6. [System Architecture](#2-system-architecture)
+7. [Live Visual Reports](#3-live-visual-reports--screenshots)
+8. [Quickstart & Usage](#4-quickstart--usage-instructions-windows-wsl-macos--linux)
+9. [Coverage Matrix](#5-testing-coverage-matrix-17-bdd-scenarios--81-steps--3-companion-trace-specs)
+10. [CI/CD Orchestration](#6-cicd-orchestration-github-actions--jenkins)
+11. [Release Tags](#7-git-release-tags-phased-engineering-progression)
+12. [Future Roadmap](#8-future-roadmap-what-can-be-added-next)
+13. [Contributing](#9-contributing)
+14. [License](#10-license)
+
+---
+
+## Abstract
+
+FinGuard E2E is an open-source reference framework for automated quality assurance of fintech and wealth-management style workflows. It unifies three testing layers (browser UI, REST API, and baseline security validation) behind a single Cucumber BDD (Gherkin) interface, built on Playwright with strict TypeScript. It is designed around deterministic execution (no hardcoded waits), typed contracts (Zod), multi-tier reporting (Allure, Playwright HTML and traces, executive dashboard), and dual CI/CD delivery (GitHub Actions and Jenkins). It targets public demo systems only, so it can be run by anyone without credentials or any proprietary code.
+
+## Problem Statement
+
+Teams in regulated domains such as banking, payments and wealth management commonly struggle with:
+
+- **Fragmented test suites:** UI, API and security checks live in separate tools and repositories, so no single report answers "is this release safe?".
+- **Flaky UI automation:** hardcoded `sleep`/`waitForTimeout` calls cause intermittent failures and slow pipelines.
+- **Silent API drift:** status-code-only checks miss breaking payload changes between services.
+- **Security as an afterthought:** missing security headers, weak cookie flags or unsafe input handling are discovered late, if at all.
+- **Hard-to-diagnose failures:** CI failures without screenshots or traces cost hours of reproduction.
+- **Business-unreadable tests:** product owners and auditors cannot read or validate what is actually being tested.
+
+## Solution
+
+FinGuard E2E addresses each problem directly:
+
+| Problem                | Solution in this repository                                                                                           |
+| :--------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| Fragmented suites      | One Cucumber runner with `@ui`, `@api`, `@security`, `@smoke`, `@regression` tags selecting any slice                 |
+| Flaky UI tests         | Page Object Model on Playwright auto-waiting; ESLint rule fails the build on `waitForTimeout()`                       |
+| Silent API drift       | Zod runtime schemas validate every payload, plus CRUD, JWT and negative-auth scenarios                                |
+| Late security feedback | `SecurityAuditor` checks HSTS, `nosniff`, `X-Frame-Options`, cookie flags, and SQLi/XSS payload handling on every run |
+| Hard-to-debug failures | Failure screenshots and Playwright `.zip` traces attached automatically                                               |
+| Unreadable tests       | Gherkin feature files written in business language                                                                    |
+| Slow feedback          | Parallel workers, multi-browser support, GitHub Actions and Jenkins pipelines                                         |
+
+## Summary
+
+- **Stack:** Playwright, TypeScript (strict), Cucumber BDD, Zod, Allure, Jenkins, GitHub Actions.
+- **Scope:** 17 BDD scenarios (81 steps) across UI, REST API and security, plus 3 companion Playwright specs producing the HTML and trace report.
+- **Targets:** SauceDemo (UI) and DummyJSON (API and security), both public.
+- **Quality gates:** strict `tsc`, ESLint (no `any`, no `waitForTimeout`), Prettier.
+- **Outputs:** Cucumber HTML, Allure, Playwright HTML with traces, executive HTML dashboard, JUnit XML.
+- **Delivery:** phased tags `v0.1.0-phase1` to `v1.0.0`, with CI green on every push.
+
+---
+
 ## 1. Executive Overview & Target System Selection
 
 **FinGuard E2E** is architected to mirror production quality-engineering standards used across German and European fintech/wealth-management engineering teams:
@@ -272,6 +331,20 @@ npm run format:check      # Prettier formatting check
 
 ---
 
-## 9. License
+## 9. Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for the full guide. The short version:
+
+1. Fork the repository and create a branch: `git checkout -b feat/my-change`.
+2. `npm ci && npx playwright install chromium`.
+3. Add or change a feature file in `src/features/`, step definitions in `src/steps/`, and page objects in `src/pages/`.
+4. Verify locally: `npm run typecheck && npm run lint && npm run format:check && npm run test:parallel`.
+5. Commit using [Conventional Commits](https://www.conventionalcommits.org/) (for example `feat(api): add refresh token scenario`) and open a Pull Request.
+
+Good first issues: items from the Future Roadmap above, extra negative scenarios, Firefox/WebKit stability checks, and documentation improvements. Please follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
+
+---
+
+## 10. License
 
 Released under the [MIT License](./LICENSE).
