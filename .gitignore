@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build & TypeScript output
+dist/
+*.tsbuildinfo
+
+# Environment secrets (commit .env.example only)
+.env
+.env.local
+.env.*.local
+
+# Test Reports & Artifacts
+reports/
+allure-results/
+allure-report/
+playwright-report/
+test-results/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.log
+npm-debug.log*
